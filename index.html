@@ -4,163 +4,333 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI StudyMate | Student Learning Platform</title>
+  <meta name="description" content="AI StudyMate - Smart student learning and revision platform">
+  <title>AI StudyMate | Learn Smarter</title>
 
-  <!-- CSS connection -->
+  <!-- CSS file connection -->
   <link rel="stylesheet" href="style.css">
 
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- Icons -->
-  <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
 
-  <header class="topbar">
-    <div class="logo">
+<!-- LOGIN AND SIGNUP -->
+<section id="authPage" class="auth-page">
+
+  <div class="auth-left">
+    <div class="brand">
       <i class="fa-solid fa-graduation-cap"></i>
-      AI StudyMate
+      <span>AI StudyMate</span>
     </div>
-    <span class="tagline">Learn smarter. Revise better.</span>
-  </header>
 
-  <div class="layout">
+    <div class="auth-message">
+      <span class="tag">SMART LEARNING PLATFORM</span>
+      <h1>Learn smarter.<br><span>Grow faster.</span></h1>
+      <p>Your personal AI-powered study companion. Make revision easier and understand concepts better.</p>
 
-    <aside class="sidebar">
-      <h3>MENU</h3>
+      <div class="benefits">
+        <p><i class="fa-solid fa-circle-check"></i> Smart notes revision</p>
+        <p><i class="fa-solid fa-circle-check"></i> Concept connections</p>
+        <p><i class="fa-solid fa-circle-check"></i> Personal learning library</p>
+      </div>
+    </div>
 
-      <button class="nav-btn active" data-page="home">
-        <i class="fa-solid fa-house"></i> Dashboard
-      </button>
-
-      <button class="nav-btn" data-page="revision">
-        <i class="fa-solid fa-book-open"></i> Revision Mode
-      </button>
-
-      <button class="nav-btn" data-page="concept">
-        <i class="fa-solid fa-diagram-project"></i> Concept Mapper
-      </button>
-
-      <button class="nav-btn" data-page="saved">
-        <i class="fa-solid fa-bookmark"></i> Saved Materials
-      </button>
-    </aside>
-
-    <main class="main-content">
-
-      <!-- HOME -->
-      <section id="home" class="page active-page">
-        <div class="welcome">
-          <p class="small-heading">YOUR SMART LEARNING SPACE</p>
-          <h1>Welcome to AI StudyMate! 👋</h1>
-          <p>Make your learning journey easier and smarter.</p>
-        </div>
-
-        <h2>Choose Your Learning Mode</h2>
-
-        <div class="mode-grid">
-
-          <div class="mode-card revision-card">
-            <div class="mode-icon">
-              <i class="fa-solid fa-book-open"></i>
-            </div>
-            <h3>AI Notes-to-Revision Converter</h3>
-            <p>Turn your lengthy study notes into simple revision materials.</p>
-            <button class="primary-btn" data-go="revision">
-              Start Revising <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-
-          <div class="mode-card concept-card">
-            <div class="mode-icon">
-              <i class="fa-solid fa-diagram-project"></i>
-            </div>
-            <h3>AI Concept Connection Mapper</h3>
-            <p>Explore related concepts and understand how topics connect.</p>
-            <button class="primary-btn" data-go="concept">
-              Explore Concepts <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-
-        </div>
-
-        <div class="info-box">
-          <h3><i class="fa-solid fa-lightbulb"></i> Study smarter!</h3>
-          <p>Choose a mode and start learning at your own pace.</p>
-        </div>
-      </section>
-
-      <!-- REVISION MODE -->
-      <section id="revision" class="page">
-        <p class="small-heading">LEARNING MODE 01</p>
-        <h1>Notes-to-Revision Converter</h1>
-        <p>Paste your study notes and create revision material.</p>
-
-        <div class="input-card">
-          <label for="notesInput">Enter your study notes</label>
-          <textarea id="notesInput"
-            placeholder="Paste your notes here..."></textarea>
-
-          <button id="generateRevision" class="primary-btn">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            Generate Revision
-          </button>
-        </div>
-
-        <div id="revisionResult" class="result-card" hidden>
-          <h2>Your Revision Material</h2>
-          <div id="summaryOutput"></div>
-          <button id="saveRevision" class="secondary-btn">
-            <i class="fa-solid fa-bookmark"></i> Save Material
-          </button>
-        </div>
-      </section>
-
-      <!-- CONCEPT MAPPER -->
-      <section id="concept" class="page">
-        <p class="small-heading">LEARNING MODE 02</p>
-        <h1>Concept Connection Mapper</h1>
-        <p>Enter a topic to explore its related concepts.</p>
-
-        <div class="input-card">
-          <label for="topicInput">Enter your topic</label>
-          <input id="topicInput"
-            type="text"
-            placeholder="Example: Artificial Intelligence">
-
-          <button id="generateConcept" class="primary-btn">
-            <i class="fa-solid fa-diagram-project"></i>
-            Generate Concept Map
-          </button>
-        </div>
-
-        <div id="conceptResult" class="result-card" hidden>
-          <h2>Concept Connections</h2>
-          <div id="conceptOutput"></div>
-          <button id="saveConcept" class="secondary-btn">
-            <i class="fa-solid fa-bookmark"></i> Save Material
-          </button>
-        </div>
-      </section>
-
-      <!-- SAVED MATERIALS -->
-      <section id="saved" class="page">
-        <p class="small-heading">YOUR COLLECTION</p>
-        <h1>Saved Materials</h1>
-        <p>Your saved revision notes and concept topics.</p>
-        <div id="savedList" class="saved-list">
-          <p class="empty-message">No saved materials yet.</p>
-        </div>
-      </section>
-
-    </main>
+    <div class="auth-footer">LEARN · EXPLORE · ACHIEVE</div>
   </div>
 
-  <footer>
-    <p>© 2026 AI StudyMate | Learn Smarter, Every Day.</p>
-  </footer>
+  <div class="auth-right">
+    <div class="login-box">
 
-  <!-- JavaScript connection -->
-  <script src="script.js"></script>
+      <div class="mobile-brand">
+        <i class="fa-solid fa-graduation-cap"></i> AI StudyMate
+      </div>
+
+      <span class="tag">WELCOME TO STUDYMATE</span>
+      <h2 id="authTitle">Welcome back!</h2>
+      <p class="sub-text" id="authSubtitle">Sign in to continue your learning journey.</p>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="auth-tab active">Login</button>
+        <button id="signupTab" class="auth-tab">Sign Up</button>
+      </div>
+
+      <form id="authForm">
+
+        <div class="form-group" id="nameGroup" hidden>
+          <label for="studentName">Full Name</label>
+          <input type="text" id="studentName" placeholder="Enter your name">
+        </div>
+
+        <div class="form-group">
+          <label for="studentEmail">Email Address</label>
+          <input type="email" id="studentEmail" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="studentPassword">Password</label>
+          <input type="password" id="studentPassword" placeholder="Enter password" minlength="6" required>
+        </div>
+
+        <button type="submit" class="primary-btn full-btn" id="authSubmit">
+          Sign In <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <p id="authMessage" class="auth-status" aria-live="polite"></p>
+      </form>
+
+      <p class="security-note">
+        <i class="fa-solid fa-shield-halved"></i>
+        Your smart learning journey starts here.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- MAIN STUDENT WEBSITE -->
+<section id="appPage" class="app-page" hidden>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="side-brand">
+      <i class="fa-solid fa-graduation-cap"></i>
+      <span>StudyMate <b>AI</b></span>
+    </div>
+
+    <p class="menu-heading">MAIN MENU</p>
+
+    <button class="nav-link active" data-page="dashboard">
+      <i class="fa-solid fa-house"></i> Dashboard
+    </button>
+
+    <button class="nav-link" data-page="revision">
+      <i class="fa-solid fa-book-open"></i> Revision Studio
+    </button>
+
+    <button class="nav-link" data-page="concept">
+      <i class="fa-solid fa-diagram-project"></i> Concept Mapper
+    </button>
+
+    <button class="nav-link" data-page="library">
+      <i class="fa-solid fa-bookmark"></i> My Library
+    </button>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip">
+        <i class="fa-solid fa-lightbulb"></i>
+        <h4>Daily Motivation</h4>
+        <p>Every small step takes you closer to success.</p>
+      </div>
+
+      <button class="nav-link logout-btn" id="logoutBtn">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+
+  </aside>
+
+
+  <!-- MAIN CONTENT -->
+  <main class="main-area">
+
+    <header class="top-header">
+      <div class="header-left">
+        <button class="menu-toggle" id="menuToggle">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <span>My Workspace / <b id="pageTitle">Dashboard</b></span>
+      </div>
+
+      <div class="student-profile">
+        <div class="avatar" id="avatar">S</div>
+        <div>
+          <strong id="headerName">Student</strong>
+          <small>Student Account</small>
+        </div>
+      </div>
+    </header>
+
+
+    <!-- DASHBOARD -->
+    <section class="page active-page" id="dashboard">
+
+      <div class="hero">
+        <div class="hero-content">
+          <span class="tag">YOUR PERSONAL LEARNING SPACE</span>
+          <h1>Hello, <span id="welcomeName">Student</span>! 👋</h1>
+          <p>Ready to make today a productive learning day?</p>
+
+          <button class="hero-btn" data-open="revision">
+            Start Learning <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="hero-icon">
+          <i class="fa-solid fa-book-open-reader"></i>
+        </div>
+      </div>
+
+
+      <div class="section-title">
+        <div>
+          <span class="tag">EXPLORE YOUR TOOLS</span>
+          <h2>Choose Your Learning Mode</h2>
+        </div>
+      </div>
+
+
+      <div class="feature-grid">
+
+        <article class="feature-card purple-card">
+          <div class="feature-icon">
+            <i class="fa-solid fa-file-lines"></i>
+          </div>
+
+          <span class="card-label">MODE 01</span>
+          <h3>AI Notes-to-Revision</h3>
+          <p>Transform your lengthy study notes into simple revision points and prepare for exams effectively.</p>
+
+          <button data-open="revision" class="card-btn">
+            Explore Revision <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </article>
+
+
+        <article class="feature-card blue-card">
+          <div class="feature-icon">
+            <i class="fa-solid fa-diagram-project"></i>
+          </div>
+
+          <span class="card-label">MODE 02</span>
+          <h3>AI Concept Mapper</h3>
+          <p>Discover connected concepts, explore topics and understand difficult subjects visually.</p>
+
+          <button data-open="concept" class="card-btn">
+            Explore Concepts <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </article>
+
+      </div>
+
+
+      <div class="bottom-grid">
+
+        <div class="info-card">
+          <h3><i class="fa-solid fa-chart-simple"></i> My Learning Activity</h3>
+          <div class="stat-row">
+            <span>Saved Study Materials</span>
+            <strong id="savedCount">0</strong>
+          </div>
+          <div class="progress-bar">
+            <div id="progressFill"></div>
+          </div>
+          <small>Your personal collection is growing!</small>
+        </div>
+
+        <div class="motivation-card">
+          <i class="fa-solid fa-quote-left"></i>
+          <h3>Believe in your learning.</h3>
+          <p>Knowledge grows when curiosity never stops.</p>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- REVISION PAGE -->
+    <section class="page" id="revision">
+
+      <div class="page-heading">
+        <span class="tag">SMART REVISION</span>
+        <h1>Revision Studio <span>✦</span></h1>
+        <p>Turn your study notes into easy revision materials.</p>
+      </div>
+
+      <div class="tool-card">
+        <label for="notesInput">Enter Your Study Notes</label>
+        <p>Paste your class notes or subject content below.</p>
+
+        <textarea id="notesInput" placeholder="Start typing or paste your study notes here..."></textarea>
+
+        <div class="tool-actions">
+          <span><i class="fa-solid fa-circle-info"></i> Revision demo</span>
+          <button class="primary-btn" id="generateRevision">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Revision
+          </button>
+        </div>
+      </div>
+
+      <div class="result-card" id="revisionResult" hidden>
+        <h2>Your Revision Points</h2>
+        <div id="summaryOutput"></div>
+        <button class="outline-btn" id="saveRevision">
+          <i class="fa-solid fa-bookmark"></i> Save Notes
+        </button>
+      </div>
+
+    </section>
+
+
+    <!-- CONCEPT MAPPER -->
+    <section class="page" id="concept">
+
+      <div class="page-heading">
+        <span class="tag">SMART CONCEPT EXPLORATION</span>
+        <h1>Concept Mapper <span>✦</span></h1>
+        <p>Explore your topic and discover related concepts.</p>
+      </div>
+
+      <div class="tool-card">
+        <label for="topicInput">Enter Your Topic</label>
+        <p>Example: Artificial Intelligence, Java, Machine Learning.</p>
+
+        <input type="text" id="topicInput" placeholder="Enter your subject or topic...">
+
+        <div class="tool-actions">
+          <span><i class="fa-solid fa-circle-info"></i> Concept demo</span>
+          <button class="primary-btn" id="generateConcept">
+            <i class="fa-solid fa-diagram-project"></i> Generate Map
+          </button>
+        </div>
+      </div>
+
+      <div class="result-card" id="conceptResult" hidden>
+        <h2>Concept Connections</h2>
+        <div id="conceptOutput"></div>
+        <button class="outline-btn" id="saveConcept">
+          <i class="fa-solid fa-bookmark"></i> Save Concept
+        </button>
+      </div>
+
+    </section>
+
+
+    <!-- LIBRARY -->
+    <section class="page" id="library">
+
+      <div class="page-heading">
+        <span class="tag">YOUR PERSONAL COLLECTION</span>
+        <h1>My Library <span>✦</span></h1>
+        <p>Access your saved revision notes and concepts.</p>
+      </div>
+
+      <div id="savedList" class="library-grid"></div>
+
+    </section>
+
+  </main>
+</section>
+
+
+<!-- JavaScript connection -->
+<script src="script.js"></script>
+
 </body>
 </html>
