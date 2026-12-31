@@ -1,327 +1,444 @@
 
 const authPage = document.getElementById("authPage");
 const appPage = document.getElementById("appPage");
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
 
-let signupMode = false;
-let student = null;
-let savedMaterials = [];
+let isSignup = false;
+let currentMap = null;
 
-// LOGIN AND SIGNUP
-document.getElementById("loginTab").onclick = () => {
-  setAuthMode(false);
-};
+/* LOGIN AND SIGNUP */
+document.getElementById("loginTab").addEventListener("click", () => setAuthMode(false));
+document.getElementById("signupTab").addEventListener("click", () => setAuthMode(true));
 
-document.getElementById("signupTab").onclick = () => {
-  setAuthMode(true);
-};
-
-function setAuthMode(isSignup) {
-  signupMode = isSignup;
-
-  document.getElementById("loginTab").classList.toggle("active", !isSignup);
-  document.getElementById("signupTab").classList.toggle("active", isSignup);
-
-  document.getElementById("nameGroup").hidden = !isSignup;
-  document.getElementById("studentName").required = isSignup;
-
-  document.getElementById("authTitle").textContent =
-    isSignup ? "Create your account" : "Welcome back!";
-
-  document.getElementById("authSubtitle").textContent =
-    isSignup
-      ? "Create your student profile to get started."
-      : "Sign in to continue your learning journey.";
-
-  document.getElementById("authSubmit").innerHTML =
-    isSignup
-      ? 'Create Account <i class="fa-solid fa-arrow-right"></i>'
-      : 'Sign In <i class="fa-solid fa-arrow-right"></i>';
-
-  document.getElementById("authMessage").textContent = "";
+function setAuthMode(signup) {
+  isSignup = signup;
+  document.getElementById("loginTab").classList.toggle("active", !signup);
+  document.getElementById("signupTab").classList.toggle("active", signup);
+  document.getElementById("nameField").hidden = !signup;
+  document.getElementById("studentName").required = signup;
+  document.getElementById("authTitle").textContent = signup ? "Create your account" : "Welcome back!";
+  document.getElementById("authSubtitle").textContent = signup
+    ? "Start your smarter learning journey."
+    : "Continue your learning journey.";
+  document.getElementById("authSubmit").innerHTML = signup
+    ? 'Create my account <span>→</span>'
+    : 'Login to StudyMate <span>→</span>';
+  authMessage.textContent = "";
 }
 
-// DEMO STUDENT LOGIN
-document.getElementById("authForm").addEventListener("submit", function(event) {
+authForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
+  const name = document.getElementById("studentName").value.trim();
   const email = document.getElementById("studentEmail").value.trim();
   const password = document.getElementById("studentPassword").value;
-  const name = document.getElementById("studentName").value.trim();
-  const message = document.getElementById("authMessage");
-
-  if (signupMode && !name) {
-    message.textContent = "Please enter your full name.";
-    message.style.color = "#d34c65";
-    return;
-  }
 
   if (password.length < 6) {
-    message.textContent = "Password must contain at least 6 characters.";
-    message.style.color = "#d34c65";
+    authMessage.textContent = "Password must contain at least 6 characters.";
     return;
   }
 
-  student = {
-    name: signupMode ? name : email.split("@")[0],
-    email: email
-  };
+  let student = JSON.parse(localStorage.getItem("studyMateStudent") || "null");
 
-  // Demo profile only, not secure authentication.
-  localStorage.setItem("studyMateStudent", JSON.stringify(student));
+  if (isSignup) {
+    if (!name) {
+      authMessage.textContent = "Please enter your name.";
+      return;
+    }
 
-  openDashboard();
+    student = { name, email };
+    localStorage.setItem("studyMateStudent", JSON.stringify(student));
+  } else {
+    if (!student || student.email !== email) {
+      authMessage.textContent = "Account not found. Please create an account first.";
+      return;
+    }
+  }
+
+  openApp(student);
 });
 
-function openDashboard() {
+function openApp(student) {
+  const name = student.name || "Student";
   authPage.hidden = true;
   appPage.hidden = false;
 
-  document.getElementById("welcomeName").textContent = student.name;
-  document.getElementById("headerName").textContent = student.name;
-  document.getElementById("avatar").textContent =
-    student.name.charAt(0).toUpperCase();
+  document.getElementById("welcomeName").textContent = name;
+  document.getElementById("topUserName").textContent = name;
+  document.getElementById("userAvatar").textContent = name.charAt(0).toUpperCase();
 
-  loadMaterials();
-  updateCount();
   showPage("dashboard");
+  renderLibrary();
+  refreshIcons();
 }
 
-// NAVIGATION
-const pageTitles = {
-  dashboard: "Dashboard",
-  revision: "Revision Studio",
-  concept: "Concept Mapper",
-  library: "My Library"
-};
-
-function showPage(pageName) {
+/* NAVIGATION */
+function showPage(pageId) {
   document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active-page");
+    page.classList.toggle("active-page", page.id === pageId);
   });
 
-  document.getElementById(pageName).classList.add("active-page");
-
-  document.querySelectorAll(".nav-link[data-page]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === pageName
-    );
+  document.querySelectorAll(".nav-item[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === pageId);
   });
 
-  document.getElementById("pageTitle").textContent =
-    pageTitles[pageName];
+  const names = {
+    dashboard: "Dashboard",
+    revision: "Revision Studio",
+    concept: "Concept Mapper",
+    library: "My Library"
+  };
 
-  if (pageName === "library") {
-    displayLibrary();
-  }
-
+  document.getElementById("pageName").textContent = names[pageId] || "Dashboard";
   document.getElementById("sidebar").classList.remove("open");
 }
 
-document.querySelectorAll(".nav-link[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
-  });
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
 });
 
 document.querySelectorAll("[data-open]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.open);
-  });
+  button.addEventListener("click", () => showPage(button.dataset.open));
 });
 
-// MOBILE MENU
 document.getElementById("menuToggle").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("open");
 });
 
-// SAVE MATERIALS
-function loadMaterials() {
-  try {
-    savedMaterials = JSON.parse(
-      localStorage.getItem("studyMateMaterials") || "[]"
-    );
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  appPage.hidden = true;
+  authPage.hidden = false;
+  authForm.reset();
+  setAuthMode(false);
+});
 
-    if (!Array.isArray(savedMaterials)) {
-      savedMaterials = [];
-    }
-  } catch {
-    savedMaterials = [];
-  }
-}
-
-function saveMaterial(title, content) {
-  savedMaterials.push({
-    title: title,
-    content: content,
-    date: new Date().toLocaleDateString()
-  });
-
-  localStorage.setItem(
-    "studyMateMaterials",
-    JSON.stringify(savedMaterials)
-  );
-
-  updateCount();
-  alert("Material saved successfully!");
-}
-
-function updateCount() {
-  document.getElementById("savedCount").textContent =
-    savedMaterials.length;
-
-  const width = Math.min(savedMaterials.length * 10, 100);
-
-  document.getElementById("progressFill").style.width =
-    width + "%";
-}
-
-// SAFE TEXT DISPLAY
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
-}
-
-// REVISION GENERATOR DEMO
-let revisionContent = "";
-
+/* REVISION GENERATOR */
 document.getElementById("generateRevision").addEventListener("click", () => {
   const notes = document.getElementById("notesInput").value.trim();
 
   if (!notes) {
-    alert("Please enter your study notes.");
+    alert("Please paste your study notes first!");
     return;
   }
 
   const sentences = notes
+    .replace(/\n+/g, ". ")
     .split(/[.!?]+/)
-    .map(sentence => sentence.trim())
-    .filter(sentence => sentence.length > 0);
+    .map(item => item.trim())
+    .filter(item => item.length > 10);
 
-  if (sentences.length === 0) {
-    alert("Please enter readable study notes.");
-    return;
+  const output = document.getElementById("summaryOutput");
+  output.innerHTML = "";
+
+  const list = document.createElement("ul");
+  sentences.slice(0, 12).forEach(sentence => {
+    const item = document.createElement("li");
+    item.textContent = sentence;
+    list.appendChild(item);
+  });
+
+  if (!sentences.length) {
+    const item = document.createElement("li");
+    item.textContent = notes;
+    list.appendChild(item);
   }
 
-  revisionContent = sentences.slice(0, 8).join("\n");
-
-  document.getElementById("summaryOutput").innerHTML = `
-    <ul>
-      ${sentences.slice(0, 8).map(sentence =>
-        `<li>${escapeHTML(sentence)}</li>`
-      ).join("")}
-    </ul>
-    <p style="color:#89859a;font-size:11px;margin-top:15px;">
-      Demo output: extracts the first eight sentences.
-      AI-powered revision will be added with the backend.
-    </p>
-  `;
-
-  document.getElementById("revisionResult").hidden = false;
+  output.appendChild(list);
+  document.getElementById("revisionResult").hidden = true;
+  document.getElementById("revisionOutput").hidden = false;
 });
 
 document.getElementById("saveRevision").addEventListener("click", () => {
-  if (revisionContent) {
-    saveMaterial("Revision Notes", revisionContent);
-  }
+  const notes = document.getElementById("notesInput").value.trim();
+  if (!notes) return;
+
+  saveMaterial({
+    type: "Revision notes",
+    title: "Revision - " + notes.slice(0, 35),
+    content: notes
+  });
+
+  alert("Your revision notes have been saved!");
 });
 
-// CONCEPT MAPPER DEMO
-let conceptTopic = "";
+/* CONCEPT MAP DATA */
+function getTopicData(topic) {
+  const key = topic.toLowerCase();
 
+  const presets = [
+    {
+      match: ["machine learning", "ml"],
+      branches: [
+        ["Types", ["Supervised", "Unsupervised"]],
+        ["Algorithms", ["Decision Tree", "K-Means"]],
+        ["Process", ["Training", "Prediction"]],
+        ["Applications", ["Healthcare", "Recommendations"]]
+      ]
+    },
+    {
+      match: ["artificial intelligence", "ai"],
+      branches: [
+        ["Branches", ["Machine Learning", "Deep Learning"]],
+        ["Techniques", ["NLP", "Computer Vision"]],
+        ["Process", ["Data", "Learning"]],
+        ["Applications", ["Robotics", "Healthcare"]]
+      ]
+    },
+    {
+      match: ["java"],
+      branches: [
+        ["Basics", ["Variables", "Data Types"]],
+        ["OOP", ["Class", "Object"]],
+        ["Control Flow", ["Loops", "Conditions"]],
+        ["Applications", ["Web Apps", "Desktop Apps"]]
+      ]
+    },
+    {
+      match: ["database management", "dbms", "database"],
+      branches: [
+        ["Database", ["Tables", "Records"]],
+        ["SQL", ["Queries", "Joins"]],
+        ["Keys", ["Primary Key", "Foreign Key"]],
+        ["Operations", ["Insert", "Update"]]
+      ]
+    },
+    {
+      match: ["data science"],
+      branches: [
+        ["Data", ["Collection", "Cleaning"]],
+        ["Analysis", ["Statistics", "Patterns"]],
+        ["Tools", ["Python", "SQL"]],
+        ["Applications", ["Prediction", "Visualisation"]]
+      ]
+    }
+  ];
+
+  const found = presets.find(item => item.match.some(word => key.includes(word)));
+
+  if (found) return found.branches;
+
+  return [
+    ["Fundamentals", ["Basic Ideas", "Definitions"]],
+    ["Key Concepts", ["Main Features", "Principles"]],
+    ["Process", ["Methods", "Steps"]],
+    ["Applications", ["Real-life Uses", "Examples"]]
+  ];
+}
+
+/* BUILD VISUAL CONCEPT MAP */
 document.getElementById("generateConcept").addEventListener("click", () => {
   const topic = document.getElementById("topicInput").value.trim();
 
   if (!topic) {
-    alert("Please enter a topic.");
+    alert("Please enter a topic first!");
     return;
   }
 
-  conceptTopic = topic;
-
-  document.getElementById("conceptOutput").innerHTML = `
-    <div class="concept-map">
-      <div class="concept-root">${escapeHTML(topic)}</div>
-      <p style="margin:12px;color:#999;">↓ Related learning areas ↓</p>
-
-      <div class="concept-branches">
-        <div class="concept-branch">Basic Concepts</div>
-        <div class="concept-branch">Applications</div>
-        <div class="concept-branch">Advanced Topics</div>
-      </div>
-
-      <p style="color:#89859a;font-size:11px;margin-top:15px;">
-        Demo concept map. Actual topic-specific AI connections
-        will be added through the backend.
-      </p>
-    </div>
-  `;
-
-  document.getElementById("conceptResult").hidden = false;
+  buildConceptMap(topic);
 });
 
-document.getElementById("saveConcept").addEventListener("click", () => {
-  if (conceptTopic) {
-    saveMaterial(
-      "Concept: " + conceptTopic,
-      "Main Topic: " + conceptTopic +
-      "\nRelated areas: Basic Concepts, Applications, Advanced Topics"
+document.querySelectorAll(".example-topic").forEach(button => {
+  button.addEventListener("click", () => {
+    document.getElementById("topicInput").value = button.textContent;
+    buildConceptMap(button.textContent);
+  });
+});
+
+function buildConceptMap(topic) {
+  const branches = getTopicData(topic);
+  const mapNodes = document.getElementById("mapNodes");
+  const svg = document.getElementById("mapLines");
+
+  mapNodes.innerHTML = "";
+  svg.innerHTML = "";
+
+  document.getElementById("mapTitle").textContent = topic + " — Concept Map";
+  document.getElementById("conceptResult").hidden = true;
+  document.getElementById("mapCanvas").hidden = false;
+  document.getElementById("nodeInfo").hidden = true;
+
+  const positions = [
+    { x: 50, y: 50, type: "main" },
+    { x: 50, y: 15, type: "branch" },
+    { x: 81, y: 35, type: "branch" },
+    { x: 72, y: 79, type: "branch" },
+    { x: 20, y: 79, type: "branch" },
+    { x: 19, y: 32, type: "leaf" },
+    { x: 33, y: 9, type: "leaf" },
+    { x: 91, y: 59, type: "leaf" },
+    { x: 43, y: 91, type: "leaf" }
+  ];
+
+  const nodeData = [
+    {
+      title: topic,
+      description: "This is the main topic. The other concepts in this map are connected to it."
+    }
+  ];
+
+  branches.forEach((branch, index) => {
+    nodeData.push({
+      title: branch[0],
+      description: branch[0] + " is an important area connected to " + topic + "."
+    });
+
+    branch[1].forEach(leaf => {
+      nodeData.push({
+        title: leaf,
+        description: leaf + " is a related idea under " + branch[0] + ". Explore how it connects to " + topic + "."
+      });
+    });
+  });
+
+  // Place main topic
+  const main = createNode(nodeData[0], positions[0], "main-node", 0);
+  mapNodes.appendChild(main);
+
+  // Four branch nodes
+  branches.forEach((branch, index) => {
+    const branchIndex = index + 1;
+    const branchNode = createNode(
+      nodeData[branchIndex],
+      positions[branchIndex],
+      "branch-node",
+      branchIndex
     );
-  }
+    mapNodes.appendChild(branchNode);
+
+    // Connect main topic to branch
+    drawLine(positions[0], positions[branchIndex]);
+
+    // Related leaf nodes
+    const firstLeafIndex = 5 + index;
+
+    if (index < 4) {
+      const leaf = nodeData[firstLeafIndex];
+      const leafNode = createNode(
+        leaf,
+        positions[firstLeafIndex],
+        "leaf-node",
+        firstLeafIndex
+      );
+      mapNodes.appendChild(leafNode);
+      drawLine(positions[branchIndex], positions[firstLeafIndex]);
+    }
+  });
+
+  currentMap = { topic, branches };
+  document.getElementById("saveConcept").disabled = false;
+  document.getElementById("nodeInfo").hidden = true;
+  refreshIcons();
+}
+
+function createNode(data, position, className, index) {
+  const button = document.createElement("button");
+  button.className = "map-node " + className;
+  button.style.left = position.x + "%";
+  button.style.top = position.y + "%";
+  button.textContent = data.title;
+  button.type = "button";
+
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".map-node").forEach(node => node.classList.remove("selected"));
+    button.classList.add("selected");
+
+    const info = document.getElementById("nodeInfo");
+    info.innerHTML = "";
+    const title = document.createElement("strong");
+    title.textContent = data.title;
+    const description = document.createElement("span");
+    description.textContent = data.description;
+    info.append(title, description);
+    info.hidden = false;
+  });
+
+  return button;
+}
+
+function drawLine(start, end) {
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", start.x + "%");
+  line.setAttribute("y1", start.y + "%");
+  line.setAttribute("x2", end.x + "%");
+  line.setAttribute("y2", end.y + "%");
+  document.getElementById("mapLines").appendChild(line);
+}
+
+/* SAVE CONCEPT MAP */
+document.getElementById("saveConcept").addEventListener("click", () => {
+  if (!currentMap) return;
+
+  saveMaterial({
+    type: "Concept map",
+    title: "Concept map - " + currentMap.topic,
+    content: JSON.stringify(currentMap)
+  });
+
+  alert("Your concept map has been saved!");
 });
 
-// MY LIBRARY
-function displayLibrary() {
-  const list = document.getElementById("savedList");
+/* LIBRARY */
+function getSavedMaterials() {
+  return JSON.parse(localStorage.getItem("studyMateLibrary") || "[]");
+}
 
-  if (savedMaterials.length === 0) {
-    list.innerHTML = `
-      <div class="empty-library">
-        <i class="fa-regular fa-folder-open"></i>
-        <h3>No saved materials yet</h3>
-        <p>Your saved notes will appear here.</p>
-      </div>
-    `;
+function saveMaterial(material) {
+  const saved = getSavedMaterials();
+  saved.unshift({
+    ...material,
+    id: Date.now()
+  });
+  localStorage.setItem("studyMateLibrary", JSON.stringify(saved));
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const saved = getSavedMaterials();
+  const container = document.getElementById("savedList");
+
+  document.getElementById("savedCount").textContent = saved.length;
+  container.innerHTML = "";
+
+  if (saved.length === 0) {
+    container.innerHTML = `
+      <div class="library-empty">
+        <div>📚</div>
+        <h3>Your library is waiting!</h3>
+        <p>Save a revision or concept map to see it here.</p>
+      </div>`;
     return;
   }
 
-  list.innerHTML = savedMaterials.map(item => `
-    <article class="library-item">
-      <i class="fa-solid fa-bookmark" style="color:#7146d5;"></i>
-      <h3>${escapeHTML(item.title)}</h3>
-      <p>${escapeHTML(item.content)}</p>
-      <small>Saved on ${escapeHTML(item.date)}</small>
-    </article>
-  `).join("");
+  saved.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "saved-item";
+
+    const details = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+    const type = document.createElement("p");
+    type.textContent = item.type;
+    details.append(title, type);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => {
+      const updated = getSavedMaterials().filter(savedItem => savedItem.id !== item.id);
+      localStorage.setItem("studyMateLibrary", JSON.stringify(updated));
+      renderLibrary();
+    });
+
+    card.append(details, deleteButton);
+    container.appendChild(card);
+  });
 }
 
-// LOGOUT
-document.getElementById("logoutBtn").addEventListener("click", () => {
-  localStorage.removeItem("studyMateStudent");
-  student = null;
-
-  appPage.hidden = true;
-  authPage.hidden = false;
-
-  document.getElementById("authForm").reset();
-  setAuthMode(false);
-});
-
-// RESTORE DEMO SESSION
-try {
-  const storedStudent = JSON.parse(
-    localStorage.getItem("studyMateStudent")
-  );
-
-  if (storedStudent && storedStudent.name && storedStudent.email) {
-    student = storedStudent;
-    openDashboard();
+/* ICONS */
+function refreshIcons() {
+  if (window.lucide) {
+    window.lucide.createIcons();
   }
-} catch {
-  localStorage.removeItem("studyMateStudent");
 }
+
+refreshIcons();
